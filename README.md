@@ -32,15 +32,8 @@ Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês,
 
 | Situação | Pasta |
 |---|---|
-| Windows | `%APPDATA%\KiTTY-Rust` |
-| Linux | `~/.config/KiTTY-Rust` |
-| Portátil | pasta `dados` ao lado do executável, se ela existir |
 
 Arquivos: `configuracoes.json`, `sessoes.json` e `servidores-conhecidos.json`.
-
-No Windows, as senhas são cifradas pelo próprio sistema (DPAPI) e só abrem na mesma conta, no mesmo computador. Uma cópia de `sessoes.json` levada para outra máquina mantém as sessões, mas pede as senhas de novo.
-
-No Linux, elas ficam no cofre de senhas do sistema (GNOME Keyring, KWallet ou outro compatível com o Secret Service), e `sessoes.json` guarda só um identificador. Se o cofre estiver trancado, o sistema pede a senha dele. Excluir a sessão ou remover a senha também a apaga do cofre.
 
 Atenção: respostas do **roteiro de login** ficam sem cifra.
 
@@ -98,7 +91,7 @@ rustup target add aarch64-linux-android
 ./empacotar-apk.sh --instalar    # compila e instala no celular ligado por USB
 ```
 
-O script funciona no Linux e não usa o Gradle. Precisa do Rust pelo [rustup](https://rustup.rs), do SDK do Android em `~/Android/Sdk`, de um JDK 17 ou mais novo e do comando `zip`. No Windows, a saída é o WSL, ainda não testado.
+O script não usa o Gradle. Precisa do Rust pelo [rustup](https://rustup.rs), do SDK do Android em `~/Android/Sdk`, de um JDK 17 ou mais novo e do comando `zip`. 
 
 #### Preparar com o Android Studio
 
@@ -187,5 +180,4 @@ SSH-1, Rlogin, SUPDUP, ZModem, encaminhamento X11 no Windows, GSSAPI/Kerberos, i
 ## Licença
 
 MIT, em `LICENSE`. As licenças das fontes e dos ícones estão em `assets/fonts`.
-# KiTTY-Rust-Ubuntu
 # KiTTY-Rust-Android
