@@ -2,8 +2,6 @@
 
 Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês, com temas escuro e claro. Reescrita independente inspirada no KiTTY 0.76, de Cyril Dupont, que nasceu do PuTTY, de Simon Tatham. Não é uma versão oficial de nenhum dos dois.
 
-- **Windows 10 e 11 (64 bits):** plataforma principal. Abra `kitty.exe`; não precisa instalar.
-- **Ubuntu 26.04 (64 bits):** instala por pacote `.deb`. Veja o que muda em [Linux](#linux).
 - **Android 13 ou mais novo (arm64):** instala por `.apk`. Veja o que muda em [Android](#android).
 
 ## O que ele faz
