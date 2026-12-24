@@ -1,0 +1,13 @@
+# Compilação e pacotes prontos (publique em Releases)
+/target/
+*.apk
+*.deb
+*.exe
+
+# Nunca envie chaves de assinatura
+*.keystore
+*.jks
+
+# Dados do programa
+sessoes.json
+servidores-conhecidos.json
