@@ -189,6 +189,10 @@ public class MainActivity extends NativeActivity {
         return Usb.open(this, name, baud, bits, stop, parity, flow);
     }
 
+    String updateFetch(String url) throws Exception { return Updater.fetch(url); }
+    int updateDownload(String url, String sha256) throws Exception { return Updater.download(this, url, sha256); }
+    String updateInstall(int id, String title, String text) throws Exception { return Updater.install(this, id, title, text); }
+
     // ---- arquivos
 
     void pick(int kind) {
@@ -211,6 +215,10 @@ public class MainActivity extends NativeActivity {
     @Override
     protected void onActivityResult(int kind, int result, Intent data) {
         super.onActivityResult(kind, result, data);
+        if (kind == Updater.ALLOW) {
+            Updater.allowed.add(true);
+            return;
+        }
         if (result != RESULT_OK || data == null) {
             nativePicked(new String[0], null);
             return;

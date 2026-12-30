@@ -149,6 +149,24 @@ fn strings(env: &mut JNIEnv, a: &JObjectArray) -> jni::errors::Result<Vec<String
         .collect()
 }
 
+// ------------------------------------------------------------- atualização
+
+/// Baixa para uma sessão de instalação e devolve o número dela; -1 se o SHA-256 não confere.
+pub fn update_download(url: &str, sha256: &str) -> Result<i32, String> {
+    with(|env, a| {
+        let (u, s) = (env.new_string(url)?, env.new_string(sha256)?);
+        env.call_method(a, "updateDownload", "(Ljava/lang/String;Ljava/lang/String;)I", &[JValue::Object(&u), JValue::Object(&s)])?.i()
+    })
+}
+/// Instala e espera; só volta se não deu certo. `None` é a pessoa que cancelou.
+pub fn update_install(id: i32, title: &str, text: &str) -> Result<Option<String>, String> {
+    with(|env, a| {
+        let (t, x) = (env.new_string(title)?, env.new_string(text)?);
+        let o = env.call_method(a, "updateInstall", "(ILjava/lang/String;Ljava/lang/String;)Ljava/lang/String;", &[JValue::Int(id), JValue::Object(&t), JValue::Object(&x)])?.l()?;
+        if o.is_null() { Ok(None) } else { env.get_string(&JString::from(o)).map(|s| Some(s.into())) }
+    })
+}
+
 // ------------------------------------------------------- adaptador serial
 
 pub fn usb_ports() -> Vec<String> {

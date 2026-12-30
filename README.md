@@ -2,7 +2,7 @@
 
 Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês, com temas escuro e claro. Reescrita independente inspirada no KiTTY 0.76, de Cyril Dupont, que nasceu do PuTTY, de Simon Tatham. Não é uma versão oficial de nenhum dos dois.
 
-- **Android 13 ou mais novo (arm64):** instala por `.apk`. Veja o que muda em [Android](#android).
+- **Android 13 ou mais novo (arm64):** instala por `.apk`, em [Releases](https://github.com/borges-tecnologias/KiTTY-Rust-Android/releases/latest). Veja o que muda em [Android](#android).
 
 ## O que ele faz
 
@@ -27,6 +27,15 @@ Cliente SSH, Telnet, TCP puro (Raw) e serial, em português do Brasil e inglês,
 **Idioma e tema:** engrenagem no alto, à direita > **Aparência e idioma**.
 
 **MikroTik ou switch antigo que recusa a conexão:** edite a sessão e ligue **Aceitar algoritmos antigos** em **Autenticação**.
+
+## Atualizar
+
+Da versão 1.1.0 em diante, o KiTTY consulta o GitHub ao abrir e avisa quando há versão nova. Toque em **Atualizar**: ele baixa, confere e instala. Para verificar na hora, use a engrenagem > **Atualização** > **Verificar atualizações**.
+
+- Na primeira vez, o Android pede para permitir a instalação por este app. Ligue a opção e volte.
+- O Google Play Protect pode pedir para analisar o app antes, porque ele não vem da Play Store. Toque em analisar e depois em instalar.
+- O app fecha para instalar, e o Android 17 reabre sozinho. Se não reabrir, toque na notificação ou no ícone. Sessões salvas e senhas continuam.
+- Quem tem a 1.0.0 precisa instalar a 1.1.0 à mão uma vez, por cima, sem desinstalar.
 
 ## Onde ficam os dados
 

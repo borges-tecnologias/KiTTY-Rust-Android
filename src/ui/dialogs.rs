@@ -119,6 +119,27 @@ pub fn show(app: &mut App, ctx: &egui::Context) -> bool {
                 }));
             }
         }
+        Dialog::NewVersion => {
+            let text = app.update.status().latest.map(|r| r.compare()).unwrap_or_default();
+            let (r, esc) = dialog(ctx, "new-version", 420.0, |ui| {
+                ui.label(strong(t("Há uma versão nova do KiTTY", "There is a new version of KiTTY"), 18.0));
+                ui.add(egui::Label::new(RichText::new(text).color(theme::c().muted)).wrap());
+                let mut r = None;
+                actions(ui, |ui| {
+                    if primary(ui, t("Atualizar", "Update")).clicked() {
+                        r = Some(true);
+                    }
+                    if button(ui, "", t("Depois", "Later")).clicked() {
+                        r = Some(false);
+                    }
+                });
+                r
+            });
+            keep = r.is_none() && !esc;
+            if r == Some(true) {
+                app.update.download();
+            }
+        }
         Dialog::KeyGen(k) => {
             let mut copy = None;
             let (close, esc) = dialog(ctx, "keygen", 520.0, |ui| keygen(ui, k, &mut copy));

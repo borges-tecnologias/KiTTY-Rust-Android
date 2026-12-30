@@ -5,6 +5,7 @@ use crate::conn::{Hosts, ToConn};
 use crate::i18n::{self, t, tf};
 use crate::tab::{Request, State, Tab};
 use crate::ui::{self, editor::Editor, settings::SettingsPage};
+use crate::update::{Step, Updater};
 use crate::{icons, secret, theme, win};
 use egui::{vec2, Color32, Key, KeyboardShortcut, Margin, Modifiers, Stroke, ViewportCommand};
 use std::collections::HashSet;
@@ -26,6 +27,7 @@ pub enum Dialog {
     /// Caixa de comandos com várias linhas (Ctrl+F8 no KiTTY original).
     Commands { tab: u64, text: String },
     KeyGen(Box<ui::dialogs::KeyGen>),
+    NewVersion,
 }
 
 pub enum Action {
@@ -62,6 +64,9 @@ pub struct App {
     pub fullscreen: bool,
     pub menu_at: Option<egui::Pos2>,
     pub actions: Vec<Action>,
+    pub update: Updater,
+    /// Já decidiu se instala sozinho a versão baixada.
+    update_seen: bool,
     rt: tokio::runtime::Runtime,
     /// Tela de toque: lista de sessões aberta por cima.
     pub drawer: bool,
@@ -121,6 +126,8 @@ impl App {
             fullscreen: false,
             menu_at: None,
             actions: Vec::new(),
+            update: Updater::new(&cc.egui_ctx),
+            update_seen: false,
             rt: tokio::runtime::Builder::new_multi_thread().worker_threads(3).enable_all().build().expect("tokio"),
             drawer: false,
             #[cfg(target_os = "android")]
@@ -138,6 +145,7 @@ impl App {
             applied: (settings.ui_scale, settings.term_font.clone()),
             settings,
         };
+        app.update.check();
         cc.egui_ctx.set_zoom_factor(app.settings.ui_scale);
         for name in launch.load {
             match app.sessions.iter().find(|s| s.name.eq_ignore_ascii_case(&name)) {
@@ -552,6 +560,30 @@ impl App {
                     self.tabs.retain(|t| t.id == id || t.online());
                     self.goto_tab(id);
                 }
+            }
+        }
+    }
+
+    /// Avisa da versão nova, uma vez por versão, e instala a que acabou de baixar.
+    fn follow_update(&mut self, ctx: &egui::Context) {
+        let s = self.update.status();
+        let ready = matches!(s.step, Step::Ready(_));
+        if ready && !self.update_seen {
+            // Instalar encerra o programa: com conexão ou edição aberta, a pessoa escolhe a hora.
+            let idle = self.dialog.is_none() && !matches!(self.view, View::Editor(_)) && self.tabs.iter().all(|t| matches!(t.state, State::Ended(_)));
+            if idle {
+                self.update.install();
+            } else {
+                self.toast(t("Versão nova baixada. Instale na tela inicial quando puder", "New version downloaded. Install it from the home screen when you can"), false);
+            }
+        }
+        self.update_seen = ready;
+        if let Some(r) = s.latest.filter(|r| r.newer() && r.installer.is_some() && r.version != self.settings.update_notified) {
+            if s.step == Step::Idle && self.dialog.is_none() && matches!(self.view, View::Home) {
+                self.settings.update_notified = r.version;
+                self.dialog = Some(Dialog::NewVersion);
+                // O diálogo se mede no primeiro quadro e só aparece no segundo.
+                ctx.request_repaint();
             }
         }
     }
@@ -1022,6 +1054,7 @@ impl eframe::App for App {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.dialog = Some(Dialog::CloseApp);
         }
+        self.follow_update(ctx);
         self.run_actions(ctx);
     }
 

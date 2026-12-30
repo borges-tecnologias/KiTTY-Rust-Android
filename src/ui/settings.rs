@@ -5,6 +5,7 @@ use super::widgets::*;
 use crate::app::App;
 use crate::config::{BellKind, CursorKind, QuickCommand, Session, Settings, Theme};
 use crate::i18n::{t, tf, Lang};
+use crate::update::{self, Step};
 use crate::{icons, import, theme, win};
 use egui::{vec2, Margin, RichText, Ui};
 
@@ -16,6 +17,7 @@ pub enum SettingsPage {
     Commands,
     Shortcuts,
     Data,
+    Update,
     About,
 }
 
@@ -28,6 +30,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             (SettingsPage::Commands, icons::LIGHTNING, t("Comandos rápidos", "Quick commands")),
             (SettingsPage::Shortcuts, icons::KEYBOARD, t("Atalhos", "Shortcuts")),
             (SettingsPage::Data, icons::DATABASE, t("Dados e chaves", "Data & keys")),
+            (SettingsPage::Update, icons::ARROW_CLOCKWISE, t("Atualização", "Update")),
             (SettingsPage::About, icons::INFO, t("Sobre", "About")),
         ] {
             if nav_item(ui, icon, label, app.page == p) {
@@ -47,6 +50,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                     SettingsPage::Commands => commands(app, ui, w),
                     SettingsPage::Shortcuts => shortcuts(ui),
                     SettingsPage::Data => data(app, ui),
+                    SettingsPage::Update => updates(app, ui),
                     SettingsPage::About => about(ui),
                 }
             });
@@ -344,6 +348,60 @@ fn data(app: &mut App, ui: &mut Ui) {
             }
         });
     }
+}
+
+fn updates(app: &mut App, ui: &mut Ui) {
+    heading(ui, t("Atualização", "Update"));
+    let s = app.update.status();
+    ui.label(strong(format!("KiTTY {}", update::VERSION), 16.0));
+    match &s.latest {
+        Some(r) => ui.add(egui::Label::new(r.compare()).wrap()),
+        None => ui.label(muted(t("Compara a versão instalada com a última publicada no GitHub.", "Compares the installed version with the latest one published on GitHub."))),
+    };
+    ui.add_space(8.0);
+    ui.horizontal_wrapped(|ui| {
+        update_button(app, ui, true);
+        if s.step == Step::Idle && button(ui, icons::ARROW_CLOCKWISE, t("Verificar atualizações", "Check for updates")).clicked() {
+            app.update.check();
+        }
+    });
+    if let Some(e) = &s.error {
+        ui.add_space(8.0);
+        notice(ui, icons::WARNING, theme::c().danger, e);
+    }
+    ui.add_space(8.0);
+    ui.add(egui::Label::new(muted(t(
+        "O KiTTY consulta o GitHub ao abrir. Na primeira atualização, o Android pede para permitir a instalação por este app. O programa fecha para instalar; sessões salvas e senhas continuam.",
+        "KiTTY checks GitHub when it opens. On the first update, Android asks you to allow installs from this app. The program closes to install; saved sessions and passwords are kept.",
+    ))).wrap());
+}
+
+/// Botão que acompanha a atualização: atualizar, andamento e instalar.
+pub fn update_button(app: &mut App, ui: &mut Ui, main: bool) {
+    let s = app.update.status();
+    let show = |ui: &mut Ui, icon: &str, text: &str| if main { primary(ui, text) } else { button(ui, icon, text) }.clicked();
+    let busy = match s.step {
+        Step::Checking => t("Verificando…", "Checking…"),
+        Step::Downloading => t("Baixando…", "Downloading…"),
+        Step::Installing => t("Instalando…", "Installing…"),
+        Step::Ready(_) => {
+            if show(ui, icons::DOWNLOAD_SIMPLE, t("Instalar e fechar conexões", "Install and close connections")) {
+                app.update.install();
+            }
+            return;
+        }
+        Step::Idle => {
+            let Some(r) = s.latest.filter(|r| r.newer()) else { return };
+            if r.installer.is_none() {
+                ui.hyperlink_to(t("Ver a versão nova no GitHub", "See the new version on GitHub"), update::PAGE);
+            } else if show(ui, icons::DOWNLOAD_SIMPLE, t("Atualizar", "Update")) {
+                app.update.download();
+            }
+            return;
+        }
+    };
+    ui.spinner();
+    ui.label(busy);
 }
 
 fn about(ui: &mut Ui) {

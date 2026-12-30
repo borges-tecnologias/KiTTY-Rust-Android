@@ -295,6 +295,8 @@ pub struct Settings {
     pub command_delay_ms: u32,
     pub quick_commands: Vec<QuickCommand>,
     pub download_dir: String,
+    /// Última versão nova já avisada ao abrir.
+    pub update_notified: String,
 }
 
 impl Default for Settings {
@@ -324,6 +326,7 @@ impl Default for Settings {
             command_delay_ms: 50,
             quick_commands: Vec::new(),
             download_dir: String::new(),
+            update_notified: String::new(),
         }
     }
 }

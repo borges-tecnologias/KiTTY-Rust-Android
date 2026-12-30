@@ -4,6 +4,22 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não lançado]
 
+### Planejado
+- Completar a versão para Linux: fontes do sistema no terminal e Wayland nativo. Detalhes em `CLAUDE.md`.
+
+## [1.1.0] - 2026-12-29
+
+### Adicionado
+- Atualização pelo próprio app, no Android: **Atualizar** baixa o APK da última Release, confere o SHA-256 informado pelo GitHub e instala. Com conexões abertas, espera você tocar em **Instalar e fechar conexões**
+- Página Atualização em Configurações, com **Verificar atualizações**, que mostra a versão instalada e a do GitHub
+- Verificação ao abrir: um aviso, uma vez por versão, e uma faixa na página inicial enquanto houver versão nova
+- Depois de atualizar, o Android 17 reabre o app. Uma notificação também avisa, e abre o app com um toque
+
+### Alterado
+- O app passa a pedir permissão para instalar a própria atualização
+
+## [1.0.0 para Android] - 2026-12-28
+
 ### Adicionado
 - Versão para Android 13 ou mais novo (arm64), feita para o Motorola Edge 50 Ultra com Android 17: SSH, Telnet, Raw, serial por USB, arquivos, túneis, proxy, chaves, roteiros e registro
 - No Android: senhas cifradas pelo cofre do aparelho, fileira de teclas (Esc, Tab, Ctrl, Alt, setas, F1 a F12), gaveta de sessões, pinça para mudar a fonte, toque longo para selecionar, sessões abertas em segundo plano com notificação, janela flutuante e links `ssh://` e `telnet://`
@@ -25,9 +41,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ### Verificado
 - Compila e roda no Ubuntu 26.04.1 com o Rust 1.100
-
-### Planejado
-- Completar a versão para Linux: fontes do sistema no terminal e Wayland nativo. Detalhes em `CLAUDE.md`.
 
 ## [1.0.0] - 2026-12-23
 

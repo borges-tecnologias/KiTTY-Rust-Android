@@ -17,6 +17,7 @@ mod tab;
 mod term;
 mod theme;
 mod ui;
+mod update;
 mod win;
 
 #[cfg(not(target_os = "android"))]
